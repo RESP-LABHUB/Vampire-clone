@@ -1,8 +1,7 @@
-﻿using UnityEngine;
-using System.Collections;
-using Unity.Entities;
+﻿using Unity.Entities;
 using Unity.Mathematics;
 using Unity.Transforms;
+using Random = Unity.Mathematics.Random;
 
 namespace Assets.Scripts.Ecs
 {
@@ -11,12 +10,22 @@ namespace Assets.Scripts.Ecs
 	public partial struct EnemySpawnSystem: ISystem
 	{
 		private EntityQuery _enemyQuery;
+		private EntityArchetype _enemyArchetype;
 
 		public void OnCreate(ref SystemState systemState)
 		{
 			_enemyQuery = systemState.GetEntityQuery(ComponentType.ReadOnly<EnemyTag>());
+			_enemyArchetype = systemState.EntityManager.CreateArchetype(
+                typeof(EnemyTag),
+                typeof(MoveSpeed),
+                typeof(LocalTransform),
+                typeof(HealthComponent),
+                typeof(AttackComponent),
+				typeof(DamageRequest)
+                );
 
-			systemState.RequireForUpdate<PlayerTag>();
+
+            systemState.RequireForUpdate<PlayerTag>();
 			systemState.RequireForUpdate<EnemySpawnConfigComponent>();
 			systemState.RequireForUpdate<EnemySpawnStateComponent>();
 		}
@@ -41,7 +50,7 @@ namespace Assets.Scripts.Ecs
 			}
 
 			float3 playerPosition = GetPlayerPosition(ref state);
-			float3 spawnPosition = GetSpawnPosition(playerPosition, config.SpawnRadius);
+			float3 spawnPosition = GetSpawnPosition(ref spawnState.ValueRW, playerPosition, config.SpawnRadius);
 			CreateEnemy(ref state, spawnPosition, config);
         }
 
@@ -53,10 +62,11 @@ namespace Assets.Scripts.Ecs
 			return transform.Position;
 		}
 
-		private float3 GetSpawnPosition(float3 playerPosition, float spawnRadius)
+		private static float3 GetSpawnPosition(ref EnemySpawnStateComponent enemySpawnState, float3 playerPosition, float spawnRadius)
 		{
-			var random = new Unity.Mathematics.Random(1u);
+            var random = new Random(enemySpawnState.RandomState);
 			float angle = random.NextFloat(0f, math.PI * 2f);
+			enemySpawnState.RandomState = random.state;
 
 			float3 direction = new(math.cos(angle), 0, math.sin(angle));
 
@@ -65,21 +75,15 @@ namespace Assets.Scripts.Ecs
 
 		private void CreateEnemy(ref SystemState state, float3 positon, EnemySpawnConfigComponent config)
 		{
-			Entity enemy = state.EntityManager.CreateEntity(
-				typeof(EnemyTag),
-				typeof(MoveSpeed),
-				typeof(LocalTransform),
-				typeof(HealthComponent),
-				typeof(AttackComponent)
-				);
+			Entity enemy = state.EntityManager.CreateEntity(_enemyArchetype);
 
-			state.EntityManager.SetComponentData<MoveSpeed>(enemy, new MoveSpeed() {Value = config.EnemySpeed });
-			state.EntityManager.SetComponentData<LocalTransform>(enemy, LocalTransform.FromPosition(positon));
-			state.EntityManager.SetComponentData<HealthComponent>(enemy, new HealthComponent() { Value = 100 });
-			state.EntityManager.SetComponentData<AttackComponent>(enemy, new AttackComponent()
+            state.EntityManager.SetComponentData(enemy, new MoveSpeed() { Value = config.EnemySpeed });
+			state.EntityManager.SetComponentData(enemy, LocalTransform.FromPosition(positon));
+			state.EntityManager.SetComponentData(enemy, new HealthComponent() { Value = config.EnemyHealth });
+			state.EntityManager.SetComponentData(enemy, new AttackComponent()
 			{
 				Damage = config.EnemyAttack,
-				Inverval = config.EnemyAttackInterval,
+				Interval = config.EnemyAttackInterval,
 				Range = config.EnemyRange,
 			});
 		}

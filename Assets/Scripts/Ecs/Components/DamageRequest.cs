@@ -5,7 +5,7 @@ using Unity.Entities;
 
 namespace Assets.Scripts.Ecs
 {
-    public struct DamageRequest : IComponentData
+    public struct DamageRequest : IBufferElementData
     {
         public int Amount;
     }

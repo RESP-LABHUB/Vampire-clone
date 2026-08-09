@@ -12,8 +12,11 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 868b7d3ca4adaa54c8fd7bc6f98e172b, type: 3}
   m_Name: EnemySpawnConfig
   m_EditorClassIdentifier: Assembly-CSharp::EnemySpawnConfig
-  _interval: 1.25
+  _interval: 0.5
   _spawnRadius: 9
   _enemySpeed: 2.5
-  _enemyHealth: 20
+  _enemyHealth: 1
   _maxEnemies: 20
+  _enemyAttack: 1
+  _enemyRange: 1.5
+  _enemyAttackInterval: 1

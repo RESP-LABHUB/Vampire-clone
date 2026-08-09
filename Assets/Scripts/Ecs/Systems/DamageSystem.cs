@@ -1,4 +1,5 @@
 ﻿
+using NUnit.Framework;
 using Unity.Entities;
 using UnityEngine;
 
@@ -16,12 +17,15 @@ namespace Assets.Scripts.Ecs
 
         public void OnUpdate(ref SystemState state)
         {
-            foreach((RefRO<DamageRequest> damage, RefRW<HealthComponent> health) in 
-                SystemAPI.Query<RefRO<DamageRequest>, RefRW<HealthComponent>>())
+            foreach((DynamicBuffer<DamageRequest> damage, RefRW<HealthComponent> health) in 
+                SystemAPI.Query<DynamicBuffer<DamageRequest>, RefRW<HealthComponent>>())
             {
-                health.ValueRW.Value -= damage.ValueRO.Amount;
+                for(int i = 0; i < damage.Length; i++)
+                {
+                    health.ValueRW.Value -= damage[i].Amount;
+                }
 
-                Debug.Log($"{health.ValueRO.Value}");
+                damage.Clear();
             }
         }
     }

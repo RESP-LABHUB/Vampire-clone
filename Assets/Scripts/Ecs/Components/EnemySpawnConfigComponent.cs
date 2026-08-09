@@ -9,7 +9,7 @@ namespace Assets.Scripts.Ecs
         public float Interval;
         public float SpawnRadius;
         public float EnemySpeed;
-        public float EnemyHealth;
+        public int EnemyHealth;
         public int MaxEnemies;
         public int EnemyAttack;
         public float EnemyRange;

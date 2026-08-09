@@ -8,12 +8,12 @@ using UnityEngine.InputSystem;
 
 public class GameInstaller : MonoBehaviour
 {
-    [SerializeField] private float _playerSpeed = 5f;
     [SerializeField] private InputService _inputService;
     [SerializeField] private PlayerView _player;
     [SerializeField] private CameraFollow _cameraFollow;
     [SerializeField] private EnemyViewSynchronizator _enemyViewSynchronizator;
     [SerializeField] private EnemySpawnConfig _enemySpawnConfig;
+    [SerializeField] private PlayerSettings _playerSettings;
 
     private World _world;
     private EntityManager _entityManager;
@@ -41,9 +41,11 @@ public class GameInstaller : MonoBehaviour
     private void OnDestroy()
     {
         ServiceLocator.Unregister<InputService>();
+        ServiceLocator.Unregister<EnemyViewSynchronizator>();
 
         DestroyEntity(_playerEntity);
         DestroyEntity(_playerInputEntity);
+        DestroyEntity(_enemySpawnerEntity);
     }
 
     private void CreatePlayer()
@@ -55,12 +57,22 @@ public class GameInstaller : MonoBehaviour
             typeof(PlayerTag),
             typeof(MoveSpeed),
             typeof(LocalTransform),
-            typeof(HealthComponent)
+            typeof(HealthComponent),
+            typeof(AttackComponent),
+            typeof(DamageRequest)
             );
 
         _entityManager.SetComponentData(_playerEntity, new MoveSpeed()
         {
-            Value = _playerSpeed
+            Value = _playerSettings.MoveSpeed
+        });
+
+        _entityManager.SetComponentData(_playerEntity, new AttackComponent()
+        {
+            Damage = _playerSettings.AttackDamage,
+            Range = _playerSettings.AttackRange,
+            Interval = _playerSettings.AttackInterval,
+            TimeToNextAttack = _playerSettings.AttackInterval
         });
 
         _entityManager.SetComponentData(_playerEntity, LocalTransform.FromPosition(initPos));
@@ -84,6 +96,12 @@ public class GameInstaller : MonoBehaviour
             EnemyAttack = _enemySpawnConfig.EnemyAttack,
             EnemyAttackInterval = _enemySpawnConfig.EnemyAttackInterval,
             EnemyRange = _enemySpawnConfig.EnemyRange
+        });
+
+        _entityManager.SetComponentData(_enemySpawnerEntity, new EnemySpawnStateComponent()
+        {
+            TimeToNextSpawn = 0,
+            RandomState = 1u
         });
 
     }

@@ -9,7 +9,7 @@ namespace Assets.Scripts.Ecs
     {
         public int Damage;
         public float Range;
-        public float Inverval;
+        public float Interval;
         public float TimeToNextAttack;
     }
 }

@@ -17,6 +17,16 @@ public class PlayerView : MonoBehaviour
         _entityManager = _world.EntityManager;
     }
 
+    private void OnEnable()
+    {
+        DeathSystem.OnDied += HideIfOwnerDied;
+    }
+
+    private void OnDisable()
+    {
+        DeathSystem.OnDied -= HideIfOwnerDied;
+    }
+
     private void LateUpdate()
     {
         if(_world == null || _world.IsCreated == false || _entity == Entity.Null)
@@ -34,6 +44,15 @@ public class PlayerView : MonoBehaviour
             localTransform.Position.x, 
             localTransform.Position.y + _offset, 
             localTransform.Position.z);
+    }
 
+    private void HideIfOwnerDied(Entity player)
+    {
+        if(player != _entity)
+        {
+            return;
+        }
+
+        gameObject.SetActive(false);
     }
 }

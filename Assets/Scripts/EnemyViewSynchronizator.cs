@@ -16,55 +16,90 @@ namespace Assets.Scripts
         private readonly Dictionary<Entity, GameObject> _views = new();
         private readonly Stack<GameObject> _pool = new();
 
+        private void OnEnable()
+        {
+            DeathSystem.OnDied += ReturnToPool;
+        }
+
+        private void OnDisable()
+        {
+            DeathSystem.OnDied -= ReturnToPool;
+        }
+
         public NavMeshAgent CreateEnemyView(Entity enemy, Vector3 position)
         {
-            if(_views.TryGetValue(enemy, out GameObject view))
+            if(_views.TryGetValue(enemy, out GameObject existingView))
             {
-                return view.GetComponent<NavMeshAgent>();
+                return existingView.GetComponent<NavMeshAgent>();
             }
 
             var viewPostion = new Vector3(position.x, position.y + _verticalOffset, position.z);
-            view = GetEnemyView(position);
+
+            if(NavMesh.SamplePosition(position, out NavMeshHit hit, _navMeshSampleDistance, NavMesh.AllAreas))
+            {
+                viewPostion = new Vector3(hit.position.x, hit.position.y + _verticalOffset, hit.position.z);
+            }
+
+            var view = GetEnemyView(position);
+            var agent = view.GetComponent<NavMeshAgent>();
+
+            if(agent != null)
+            {
+                agent.isStopped = false;
+            }
 
             _views.Add(enemy, view);
 
-            return view.GetComponent<NavMeshAgent>();
+            return agent;
         }
 
         private GameObject GetEnemyView(Vector3 position)
         {
-            if(_pool.TryPop(out GameObject view))
+            if(_pool.TryPop(out GameObject pooledView))
             {
-                view.SetActive(true);
-                SetPostion(view, position);
+                pooledView.transform.SetParent(transform);
+                pooledView.SetActive(true);
+                MoveView(pooledView, position);
 
-                return view;
+                return pooledView;
             }
 
-            view = Instantiate(_enemyPrefab, position, Quaternion.identity);
-            SetPostion(view, position);
-
-            return view;
+            return Instantiate(_enemyPrefab, position, Quaternion.identity, transform);
         }
 
-        private void SetPostion(GameObject view, Vector3 position)
+        private static void MoveView(GameObject view, Vector3 position)
         {
             view.transform.rotation = Quaternion.identity;
 
             var agent = view.GetComponent<NavMeshAgent>();
-            agent.Warp(position);
+            
+
+            if(agent != null && agent.enabled && agent.isOnNavMesh)
+            {
+                agent.Warp(position);
+
+                return;
+            }
+
+            view.transform.position = position;
         }
 
         private void ReturnToPool(Entity enemy)
         {
-            if(_views.Remove(enemy, out GameObject view))
+            if (!_views.Remove(enemy, out GameObject view))
             {
-                var agent = view.GetComponent<NavMeshAgent>();
-                agent.ResetPath();
-
-                view.SetActive(false);
-                _pool.Push(view);
+                return;
             }
+
+            var agent = view.GetComponent<NavMeshAgent>();
+
+            if (agent != null && agent.enabled && agent.isOnNavMesh)
+            {
+                agent.ResetPath();
+            }
+
+            view.SetActive(false);
+            _pool.Push(view);
         }
     }
 }

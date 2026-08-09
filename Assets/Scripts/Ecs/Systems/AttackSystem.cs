@@ -40,9 +40,9 @@ namespace Assets.Scripts.Ecs
                     continue;
                 }
 
-                attack.ValueRW.TimeToNextAttack = attack.ValueRO.Inverval;
+                attack.ValueRW.TimeToNextAttack = attack.ValueRO.Interval;
 
-                CreateDamgeRequest(commandBuffer, target, attack.ValueRO.Damage);
+                CreateDamageRequest(commandBuffer, target, attack.ValueRO.Damage);
             }
 
             commandBuffer.Playback(state.EntityManager);
@@ -85,9 +85,9 @@ namespace Assets.Scripts.Ecs
             return nearestEnemy;
         }
 
-        private void CreateDamgeRequest(EntityCommandBuffer commandBuffer, Entity target, int amount)
+        private void CreateDamageRequest(EntityCommandBuffer commandBuffer, Entity target, int amount)
         {
-            commandBuffer.AddComponent(target, new DamageRequest() { Amount = amount });
+            commandBuffer.AppendToBuffer(target, new DamageRequest() { Amount = amount });
         }
     }
 }

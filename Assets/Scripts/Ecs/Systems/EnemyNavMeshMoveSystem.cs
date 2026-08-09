@@ -13,24 +13,25 @@ namespace Assets.Scripts
     {
         private EnemyViewSynchronizator _enemyViewSynchronizator;
 
-        protected void onCreate()
+        protected override void OnCreate()
         {
             RequireForUpdate<PlayerTag>();
         }
 
         protected override void OnUpdate()
         {
-            _enemyViewSynchronizator = _enemyViewSynchronizator != null ? _enemyViewSynchronizator : ServiceLocator.Get<EnemyViewSynchronizator>();
+            _enemyViewSynchronizator ??= ServiceLocator.Get<EnemyViewSynchronizator>();
 
             var playerPosition = GetPlayerPosition();
             EntityManager entityManager = EntityManager;
 
-            foreach((RefRW<LocalTransform> transform, RefRO<MoveSpeed> moveSpeed, Entity enemy) in  
-                SystemAPI.Query<RefRW<LocalTransform>, RefRO<MoveSpeed>>().WithAll<EnemyTag>().WithEntityAccess())
+            foreach((RefRW<LocalTransform> transform, RefRO<MoveSpeed> moveSpeed, RefRO<AttackComponent> attack, Entity enemy) in  
+                SystemAPI.Query<RefRW<LocalTransform>, RefRO<MoveSpeed>, RefRO<AttackComponent>>().WithAll<EnemyTag>().WithEntityAccess())
             {
                 var agent = _enemyViewSynchronizator.CreateEnemyView(enemy, transform.ValueRO.Position);
 
                 agent.speed = moveSpeed.ValueRO.Value;
+                agent.stoppingDistance = attack.ValueRO.Range;
                 agent.SetDestination(playerPosition);
 
                 transform.ValueRW.Position = new float3(agent.transform.position.x, 0f, agent.transform.position.z);
