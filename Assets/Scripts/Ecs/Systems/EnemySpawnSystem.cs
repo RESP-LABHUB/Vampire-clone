@@ -1,4 +1,5 @@
-﻿using Unity.Entities;
+﻿using Assets.Scripts.Ecs.Components;
+using Unity.Entities;
 using Unity.Mathematics;
 using Unity.Transforms;
 using Random = Unity.Mathematics.Random;
@@ -21,6 +22,7 @@ namespace Assets.Scripts.Ecs
                 typeof(LocalTransform),
                 typeof(HealthComponent),
                 typeof(AttackComponent),
+				typeof(ExpirienceDrop),
 				typeof(DamageRequest)
                 );
 
@@ -80,6 +82,7 @@ namespace Assets.Scripts.Ecs
             state.EntityManager.SetComponentData(enemy, new MoveSpeed() { Value = config.EnemySpeed });
 			state.EntityManager.SetComponentData(enemy, LocalTransform.FromPosition(positon));
 			state.EntityManager.SetComponentData(enemy, new HealthComponent() { Value = config.EnemyHealth });
+			state.EntityManager.SetComponentData(enemy, new ExpirienceDrop() { Value = 1});
 			state.EntityManager.SetComponentData(enemy, new AttackComponent()
 			{
 				Damage = config.EnemyAttack,

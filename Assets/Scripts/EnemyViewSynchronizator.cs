@@ -40,7 +40,7 @@ namespace Assets.Scripts
                 viewPostion = new Vector3(hit.position.x, hit.position.y + _verticalOffset, hit.position.z);
             }
 
-            var view = GetEnemyView(position);
+            var view = GetEnemyView(viewPostion);
             var agent = view.GetComponent<NavMeshAgent>();
 
             if(agent != null)

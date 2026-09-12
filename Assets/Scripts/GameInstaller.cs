@@ -1,5 +1,6 @@
 using Assets.Scripts;
 using Assets.Scripts.Ecs;
+using Assets.Scripts.Ecs.Components;
 using Unity.Entities;
 using Unity.Mathematics;
 using Unity.Transforms;
@@ -59,7 +60,9 @@ public class GameInstaller : MonoBehaviour
             typeof(LocalTransform),
             typeof(HealthComponent),
             typeof(AttackComponent),
-            typeof(DamageRequest)
+            typeof(DamageRequest),
+            typeof(PlayerProgression),
+            typeof(ExpiriencePickupSettings)
             );
 
         _entityManager.SetComponentData(_playerEntity, new MoveSpeed()
@@ -77,6 +80,22 @@ public class GameInstaller : MonoBehaviour
 
         _entityManager.SetComponentData(_playerEntity, LocalTransform.FromPosition(initPos));
         _entityManager.SetComponentData(_playerEntity, new HealthComponent() { Value = 100});
+        _entityManager.SetComponentData(_playerEntity, new PlayerProgression() 
+        {
+            Level = 1,
+            Expirience = 0,
+            ExpirienceToNextLevel = _playerSettings.BaseExpirienceToNextLevel
+        });
+
+        _entityManager.SetComponentData(_playerEntity, new ExpiriencePickupSettings()
+        {
+            ExpiriencePickupRadius = _playerSettings.ExpiriencePickupRadius,
+            AttackPerLevel =_playerSettings.AttackPerLevel,
+            HealthPerLevel = _playerSettings.HealthPerLevel,
+            SpeedPerLevel = _playerSettings.SpeedPerLevel,
+            ExpirienceGrowthPerLevel = _playerSettings.ExpirienceGrowthPerLevel,
+            BaseExpirienceToNextLevel = _playerSettings.BaseExpirienceToNextLevel
+});
     }
 
     private void CreateEnemySpawner()
